@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P1 Protocol</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Barlow:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal:    #3ecfbe;
+    --cyan:    #2ab4d4;
+    --dark:    #1a0f1e;
+    --darker:  #110b16;
+    --card-bg: #1f1428;
+    --border:  rgba(62,207,190,0.18);
+    --text:    #e8e0f0;
+    --muted:   #9988aa;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--darker);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+    padding: 0;
+  }
+
+  .header-gradient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 120% at 55% 40%, rgba(42,180,212,0.28) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 100% at 70% 20%, rgba(62,207,190,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 30% 80%, rgba(62,30,80,0.5) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* SVG inline logo — P1 mark */
+  .logo-mark {
+    height: 42px;
+    width: auto;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--teal); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1.5px solid var(--teal);
+    color: var(--teal) !important;
+    padding: 0.4rem 1.1rem;
+    border-radius: 3px;
+    transition: background 0.2s, color 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--teal) !important;
+    color: var(--dark) !important;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem 6rem;
+  }
+
+  .hero-logo {
+    margin-bottom: 2.5rem;
+  }
+
+  /* Full P1 Protocol SVG logo */
+  .hero-logo svg {
+    width: min(480px, 90vw);
+    height: auto;
+    filter: drop-shadow(0 0 32px rgba(42,180,212,0.45)) drop-shadow(0 0 8px rgba(62,207,190,0.3));
+  }
+
+  .hero-tagline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-headline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: #fff;
+    max-width: 780px;
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-headline span {
+    color: var(--teal);
+  }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 2.8rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--cyan));
+    color: var(--dark);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.8rem 2rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── STAT BAR ── */
+  .stat-bar {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.8rem 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--teal);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-title span { color: var(--teal); }
+
+  .section-body {
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.75;
+    margin-bottom: 3rem;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .step:hover { border-color: rgba(62,207,190,0.4); }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .step:hover::before { opacity: 1; }
+
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(62,207,190,0.15);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 0.6rem;
+  }
+
+  .step-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── FEATURES ── */
+  .features-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .features-wrap { grid-template-columns: 1fr; }
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 4px;
+    background: rgba(62,207,190,0.1);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .feature-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--teal);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .feature-text h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fff;
+    margin-bottom: 0.25rem;
+  }
+
+  .feature-text p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .payout-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem;
+  }
+
+  .payout-card h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 1.2rem;
+  }
+
+  .payout-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.9rem;
+  }
+
+  .payout-row:last-child { border-bottom: none; }
+
+  .payout-pos {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    min-width: 36px;
+  }
+
+  .payout-pos.p1-pos { color: var(--teal); }
+
+  .payout-name {
+    color: var(--muted);
+    flex: 1;
+    padding: 0 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  .payout-amt {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .payout-amt.settled {
+    color: var(--teal);
+  }
+
+  .payout-badge {
+    font-size: 0.65rem;
+    background: rgba(62,207,190,0.15);
+    color: var(--teal);
+    padding: 0.1rem 0.4rem;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-left: 0.5rem;
+  }
+
+  /* ── TIERS ── */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .tier-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2rem;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+
+  .tier-card:hover {
+    border-color: rgba(62,207,190,0.4);
+    transform: translateY(-2px);
+  }
+
+  .tier-card.featured {
+    border-color: rgba(62,207,190,0.5);
+    background: linear-gradient(160deg, rgba(62,207,190,0.07), var(--card-bg) 60%);
+  }
+
+  .tier-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .tier-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .tier-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .tier-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .tier-features li {
+    font-size: 0.88rem;
+    color: var(--muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .tier-features li::before {
+    content: '→';
+    color: var(--teal);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── CTA BAND ── */
+  .cta-band {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 150% at 50% 50%, rgba(42,180,212,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-band h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #fff;
+    margin-bottom: 0.8rem;
+    position: relative;
+  }
+
+  .cta-band p {
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    position: relative;
+  }
+
+  .cta-band .hero-actions { position: relative; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-brand {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .footer-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--teal); }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .full-bleed {
+    background: var(--darker);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-gradient"></div>
+
+  <nav>
+    <div class="nav-logo">
+      <!-- Inline P1 mark (white monochrome) -->
+      <svg class="logo-mark" viewBox="0 0 160 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- P glyph italic -->
+        <g transform="skewX(-8)">
+          <!-- Outer stroke shape -->
+          <path d="M14 6 L46 6 Q62 6 62 22 Q62 36 46 38 L32 38 L28 48 L10 48 Z" fill="#1a0f1e" stroke="#2ab4d4" stroke-width="2.5"/>
+          <!-- P fill white -->
+          <path d="M18 10 L44 10 Q56 10 56 22 Q56 33 44 34 L30 34 L26 44 L14 44 Z" fill="white"/>
+          <!-- bowl cutout -->
+          <rect x="22" y="17" width="18" height="9" rx="1" fill="#1a0f1e"/>
+        </g>
+        <!-- 1 glyph -->
+        <g transform="translate(52,0) skewX(-8)">
+          <path d="M22 6 L44 6 L44 48 L28 48 L28 20 L16 20 Z" fill="#1a0f1e" stroke="#2ab4d4" stroke-width="2.5"/>
+          <path d="M24 10 L40 10 L40 44 L32 44 L32 18 L20 18 Z" fill="white"/>
+        </g>
+        <!-- Speed stripes -->
+        <g transform="translate(107, 16)">
+          <rect x="0" y="0" width="48" height="8" rx="1" fill="#3ecfbe" transform="skewX(-8)"/>
+          <rect x="0" y="11" width="48" height="8" rx="1" fill="#2ab4d4" transform="skewX(-8)"/>
+        </g>
+        <!-- PROTOCOL text -->
+        <text x="52" y="58" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-size="11" letter-spacing="3" fill="white" text-anchor="start" transform="skewX(-3)">PROTOCOL</text>
+      </svg>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#tiers">Tiers</a></li>
+      <li><a href="#" class="nav-cta">Testnet</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-logo">
+      <!-- Large hero P1 mark -->
+      <svg viewBox="0 0 500 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- P large -->
+        <g transform="skewX(-10)" filter="url(#glow)">
+          <path d="M12 8 L110 8 Q158 8 158 60 Q158 106 110 112 L78 112 L62 165 L14 165 Z"
+                fill="#1a0f1e" stroke="#2ab4d4" stroke-width="4"/>
+          <path d="M24 22 L106 22 Q140 22 140 60 Q140 95 106 98 L68 98 L52 155 L28 155 Z"
+                fill="white"/>
+          <!-- cutout -->
+          <rect x="38" y="40" width="68" height="32" rx="3" fill="#1a0f1e"/>
+        </g>
+        <!-- 1 large -->
+        <g transform="translate(142, 0) skewX(-10)" filter="url(#glow)">
+          <path d="M56 8 L116 8 L116 165 L72 165 L72 54 L30 54 Z"
+                fill="#1a0f1e" stroke="#2ab4d4" stroke-width="4"/>
+          <path d="M62 22 L102 22 L102 151 L82 151 L82 48 L40 48 Z"
+                fill="white"/>
+        </g>
+        <!-- Stripes -->
+        <g transform="translate(295, 40)">
+          <rect x="0" y="0"  width="195" height="28" rx="3" fill="#3ecfbe" transform="skewX(-10)"/>
+          <rect x="0" y="36" width="195" height="28" rx="3" fill="#2ab4d4" transform="skewX(-10)"/>
+        </g>
+        <!-- PROTOCOL large -->
+        <text x="148" y="195" font-family="Barlow Condensed, Impact, sans-serif"
+              font-weight="900" font-size="38" letter-spacing="10"
+              fill="white" text-anchor="start" transform="skewX(-5)">PROTOCOL</text>
+      </svg>
+    </div>
+
+    <p class="hero-tagline">On-chain motorsport payouts · Built on Base</p>
+    <h1 class="hero-headline">What's advertised<br><span>lands in your wallet.</span></h1>
+    <p class="hero-sub">P1 Protocol replaces race purse banking overhead with transparent, trustless USDC payouts. Gas fees plus protocol percentage — nothing else.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">View Testnet Demo</a>
+      <a href="#how-it-works" class="btn-ghost">How It Works</a>
+    </div>
+  </div>
+</header>
+
+<!-- ══ STAT BAR ══ -->
+<div class="stat-bar">
+  <div class="stat">
+    <span class="stat-num">$0</span>
+    <span class="stat-label">Banking overhead</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">&lt;$0.01</span>
+    <span class="stat-label">Gas per payout</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">~1%</span>
+    <span class="stat-label">Protocol fee</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">USDC</span>
+    <span class="stat-label">Stablecoin — holds value</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">40</span>
+    <span class="stat-label">Car field supported</span>
+  </div>
+</div>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="how-it-works">
+  <p class="section-label">The process</p>
+  <h2 class="section-title">From purse to wallet<br><span>in three steps.</span></h2>
+  <p class="section-body">The race promoter funds the purse contract before the green flag. Results are submitted by the oracle. Racers claim USDC to any wallet they choose.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Fund the Purse</div>
+      <p class="step-text">Promoter deposits USDC into the race contract before the event. Funds are locked — not accessible to the promoter once deposited. Transparent on-chain from moment one.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Results On-Chain</div>
+      <p class="step-text">Race results submitted by the oracle service — iRacing API for sim, timing provider feed for sanctioned series. Two-step finalization with protest window for disputed results.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Racers Claim</div>
+      <p class="step-text">Pull-payment pattern — every finisher claims their own payout. No push loop, no batch failure. USDC to any wallet. Redirect to a different address if needed, no admin required.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Protocol Collects Fee</div>
+      <p class="step-text">Small percentage of purse processed — fully on-chain, fully transparent. No hidden charges, no bank wire delays, no ACH holds. What was advertised is what lands.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ FEATURES ══ -->
+<section id="features">
+  <p class="section-label">Architecture</p>
+  <h2 class="section-title">Built for trust<br><span>at every layer.</span></h2>
+
+  <div class="features-wrap">
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>Pull Payment Pattern</h4>
+          <p>No push loops that can be blocked. Each racer claims independently. USDC circle-blacklisted address? Only that address is affected — the rest of the field is never touched.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>Separated Access Control</h4>
+          <p>Fund control lives with the promoter multisig. Results submission is a separate role — oracle service only. Promoter cannot unilaterally alter payouts after funding.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>Two-Step Finalization</h4>
+          <p>Provisional results with protest window. Funds release only after window closes. For iRacing V1 — the sim adjudicates automatically, so protest window is minimal.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>Gnosis Safe Multisig</h4>
+          <p>2-of-3 or 3-of-5 for promoter key management. P1 Protocol holds one emergency key with full public disclosure. No single point of failure.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mock payout card -->
+    <div class="payout-card">
+      <h4>Example Race Payout — 10-Car Field · $5,000 Purse</h4>
+      <div class="payout-row">
+        <span class="payout-pos p1-pos">P1</span>
+        <span class="payout-name">Johnson #07</span>
+        <span class="payout-amt settled">$2,250 USDC <span class="payout-badge">claimed</span></span>
+      </div>
+      <div class="payout-row">
+        <span class="payout-pos">P2</span>
+        <span class="payout-name">Miller #18</span>
+        <span class="payout-amt settled">$1,100 USDC <span class="payout-badge">claimed</span></span>
+      </div>
+      <div class="payout-row">
+        <span class="payout-pos">P3</span>
+        <span class="payout-name">Carter #44</span>
+        <span class="payout-amt">$600 USDC</span>
+      </div>
+      <div class="payout-row">
+        <span class="payout-pos">P4</span>
+        <span class="payout-name">Evans #92</span>
+        <span class="payout-amt">$350 USDC</span>
+      </div>
+      <div class="payout-row">
+        <span class="payout-pos">P5</span>
+        <span class="payout-name">Torres #3</span>
+        <span class="payout-amt">$200 USDC</span>
+      </div>
+      <div class="payout-row" style="margin-top:0.8rem; padding-top:0.8rem; border-top:1px solid rgba(255,255,255,0.08)">
+        <span class="payout-pos" style="font-size:0.8rem; color:var(--muted)">Fee</span>
+        <span class="payout-name" style="font-size:0.82rem;">Protocol (1%)</span>
+        <span class="payout-amt" style="font-size:0.9rem; color:var(--muted)">$50 USDC</span>
+      </div>
+      <div class="payout-row">
+        <span class="payout-pos" style="font-size:0.8rem; color:var(--muted)">Gas</span>
+        <span class="payout-name" style="font-size:0.82rem;">Per claim (Base)</span>
+        <span class="payout-amt" style="font-size:0.9rem; color:var(--muted)">&lt;$0.01</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ TIERS ══ -->
+<section id="tiers">
+  <p class="section-label">Deployment tiers</p>
+  <h2 class="section-title">Start sim.<br><span>Scale to sanctioned.</span></h2>
+  <p class="section-body">P1 meets series where they are. No timing infrastructure required to get started. Full neutral oracle at the top tier.</p>
+
+  <div class="tiers">
+    <div class="tier-card featured">
+      <span class="tier-badge">V1 Launch — Live Now on Testnet</span>
+      <div class="tier-name">Sim Racing</div>
+      <p class="tier-desc">iRacing leagues and series. Results are deterministic and final — the sim adjudicates penalties automatically. Oracle queries the iRacing API on race completion.</p>
+      <ul class="tier-features">
+        <li>iRacing API oracle integration</li>
+        <li>Automatic penalty application</li>
+        <li>No logistics, no physical infrastructure</li>
+        <li>Digital-native racer wallets</li>
+        <li>Full 40-car field support</li>
+      </ul>
+    </div>
+    <div class="tier-card">
+      <span class="tier-badge">Tier 2</span>
+      <div class="tier-name">Local &amp; Regional</div>
+      <p class="tier-desc">Track promoters manage results through the P1 dashboard. P1 becomes the results interface — giving local tracks a reason to formalize results digitally.</p>
+      <ul class="tier-features">
+        <li>P1 promoter dashboard</li>
+        <li>Manual results submission</li>
+        <li>Promoter multisig controls</li>
+        <li>Protest window for disputed results</li>
+        <li>No existing timing infrastructure needed</li>
+      </ul>
+    </div>
+    <div class="tier-card">
+      <span class="tier-badge">Tier 3</span>
+      <div class="tier-name">Sanctioned Series</div>
+      <p class="tier-desc">MyLaps and timing provider feed integration. Neutral oracle removes promoter from results entirely. Full timelock on admin functions.</p>
+      <ul class="tier-features">
+        <li>MyLaps timing provider feed</li>
+        <li>Fully neutral oracle layer</li>
+        <li>Timelock on all admin actions</li>
+        <li>Series-level fee configuration</li>
+        <li>National series ready</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA BAND ══ -->
+<div class="cta-band">
+  <h2>First mover in motorsport payouts.</h2>
+  <p>No banking overhead. No wire delays. What's advertised is what lands — minus cents.</p>
+  <div class="hero-actions">
+    <a href="#" class="btn-primary">View Testnet Demo</a>
+    <a href="#" class="btn-ghost">GitHub →</a>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-brand">P1 Protocol</div>
+  <ul class="footer-links">
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">GitHub</a></li>
+    <li><a href="#">Twitter</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="footer-note">Built on Base · USDC · © 2026 P1 Protocol</div>
+</footer>
+
+</body>
+</html>
